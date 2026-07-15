@@ -2,23 +2,24 @@
 #SingleInstance Force
 
 ; =====================================================================
-;  NumLockManager  —  менеджер Num/Caps/Scroll Lock (трей)
+;  NumLockManager  —  Num/Caps/Scroll Lock manager (tray)
 ;  AutoHotkey v2
-;  v0.1.1
+;  v0.1.2
 ;  Changelog:
-;    0.1.1 — fix: Persistent() — скрипт оставался резидентным не всегда и
-;            завершался сразу после auto-execute (иконка не появлялась);
-;            добавлен TrayTip-подтверждение запуска.
-;    0.1.0 — initial: 5 режимов/клавишу (Always On/Off, On/Off, Normal),
-;            radio-подменю в трее, дефолты Num=AlwaysOn / Caps=AlwaysOff /
-;            Scroll=Normal, тоггл автостарта (shell:startup),
-;            «О программе» / «Выход».
+;    0.1.2 — i18n: UI and code comments switched to English.
+;    0.1.1 — fix: Persistent() — script sometimes exited right after the
+;            auto-execute section (tray icon never appeared);
+;            added a startup TrayTip confirmation.
+;    0.1.0 — initial: 5 modes per key (Always On/Off, On/Off, Normal),
+;            radio tray submenus, defaults Num=AlwaysOn / Caps=AlwaysOff /
+;            Scroll=Normal, autostart toggle (shell:startup),
+;            About / Exit.
 ; =====================================================================
 
 APP_NAME := "NumLockManager"
-VERSION  := "0.1.1"
+VERSION  := "0.1.2"
 
-; Метка режима -> значение состояния AHK ("" = release / Normal)
+; Mode label -> AHK state value ("" = release / Normal)
 StateValue := Map(
     "Always On",  "AlwaysOn",
     "Always Off", "AlwaysOff",
@@ -29,7 +30,7 @@ StateValue := Map(
 Modes := ["Always On", "Always Off", "On", "Off", "Normal"]
 Keys  := ["Num", "Caps", "Scroll"]
 
-; Текущий выбранный режим по каждой клавише
+; Current selected mode per key
 Current := Map(
     "Num",    "Always On",
     "Caps",   "Always Off",
@@ -37,7 +38,7 @@ Current := Map(
 
 KeyLabel := Map("Num", "Num Lock", "Caps", "Caps Lock", "Scroll", "Scroll Lock")
 
-; --- Сборка подменю по клавишам ---------------------------------------------
+; --- Build per-key submenus --------------------------------------------------
 KeyMenus := Map()
 for key in Keys {
     m := Menu()
@@ -46,33 +47,33 @@ for key in Keys {
     KeyMenus[key] := m
 }
 
-; --- Сборка трей-меню --------------------------------------------------------
+; --- Build tray menu ---------------------------------------------------------
 A_TrayMenu.Delete()
 for key in Keys
     A_TrayMenu.Add(KeyLabel[key], KeyMenus[key])
 A_TrayMenu.Add()
-A_TrayMenu.Add("Запускать при входе", ToggleAutostart)
+A_TrayMenu.Add("Run at startup", ToggleAutostart)
 A_TrayMenu.Add()
-A_TrayMenu.Add("О программе", ShowAbout)
-A_TrayMenu.Add("Выход", (*) => ExitApp())
+A_TrayMenu.Add("About", ShowAbout)
+A_TrayMenu.Add("Exit", (*) => ExitApp())
 
 A_IconTip := APP_NAME " v" VERSION
 
-Persistent()   ; держать скрипт резидентным (иначе завершится после auto-execute)
+Persistent()   ; keep the script resident (otherwise it exits after auto-execute)
 
-; --- Применить дефолты -------------------------------------------------------
+; --- Apply defaults ----------------------------------------------------------
 for key in Keys {
     ApplyState(key, Current[key])
     RefreshChecks(key)
 }
 if IsAutostartEnabled()
-    A_TrayMenu.Check("Запускать при входе")
+    A_TrayMenu.Check("Run at startup")
 
-TrayTip(APP_NAME " v" VERSION " запущен", APP_NAME, "Iconi")
+TrayTip(APP_NAME " v" VERSION " started", APP_NAME, "Iconi")
 
-return   ; конец auto-execute секции
+return   ; end of auto-execute section
 
-; ============================== функции =====================================
+; ============================== functions ===================================
 
 ApplyRaw(key, rawVal) {
     switch key {
@@ -87,12 +88,12 @@ ApplyState(key, mode) {
     val := StateValue[mode]
     switch val {
         case "AlwaysOn", "AlwaysOff":
-            ApplyRaw(key, val)              ; форсим состояние, нажатия подавляются
+            ApplyRaw(key, val)             ; force state, key presses suppressed
         case "On", "Off":
-            ApplyRaw(key, "")              ; сначала снять любой Always-лок
-            ApplyRaw(key, val)             ; выставить состояние, клавиша переключается
-        default:                           ; Normal / ""
-            ApplyRaw(key, "")              ; снять лок, текущее состояние не трогаем
+            ApplyRaw(key, "")             ; release any existing Always lock first
+            ApplyRaw(key, val)            ; set state, key still toggles
+        default:                          ; Normal / ""
+            ApplyRaw(key, "")             ; release lock, leave current state as-is
     }
 }
 
@@ -108,7 +109,7 @@ RefreshChecks(key) {
     m := KeyMenus[key]
     for mode in Modes
         m.Uncheck(mode)
-    m.Check(Current[key])                  ; radio: активен ровно один
+    m.Check(Current[key])                 ; radio: exactly one active
 }
 
 AutostartLinkPath() {
@@ -133,10 +134,10 @@ ToggleAutostart(itemName, itemPos, myMenu) {
 ShowAbout(*) {
     global APP_NAME, VERSION
     msg := APP_NAME " v" VERSION "`n`n"
-    msg .= "Менеджер Num / Caps / Scroll Lock.`n`n"
-    msg .= "Always On/Off — форсируют состояние, нажатия НЕ срабатывают.`n"
-    msg .= "On/Off — разовая установка, клавиша переключается свободно.`n"
-    msg .= "Normal — системное поведение, не управляем.`n`n"
+    msg .= "Num / Caps / Scroll Lock manager.`n`n"
+    msg .= "Always On/Off  — state is forced, key presses are suppressed.`n"
+    msg .= "On / Off       — set once, key toggles freely afterwards.`n"
+    msg .= "Normal         — not managed, system default.`n`n"
     msg .= "AutoHotkey v2"
     MsgBox(msg, APP_NAME, "Iconi")
 }

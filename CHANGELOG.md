@@ -11,6 +11,11 @@ Planned for v0.2:
   (e.g. Num = Always On in Excel, Always Off in a given game, Normal elsewhere).
 - Persist selected modes between runs via `NumLockManager.ini`.
 
+## [0.1.2] - 2026-07-14
+
+### Changed
+- UI and code comments switched to English (project i18n).
+
 ## [0.1.1] - 2026-07-14
 
 ### Fixed

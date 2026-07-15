@@ -51,7 +51,7 @@ under the hood. It only works while the script is running.
    ```
 4. A tray icon appears. Everything is controlled from its menu.
 
-**Autostart:** tick *"Запускать при входе"* in the tray menu — it creates a
+**Autostart:** tick *"Run at startup"* in the tray menu — it creates a
 shortcut in your user Startup folder (`shell:startup`). No admin rights needed.
 
 **Tip:** if you downloaded the file and it silently refuses to start, unblock it
