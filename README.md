@@ -9,6 +9,23 @@ Part of the [Uncloned Math](https://uncloned.work) toolset.
 
 ---
 
+> ## ⚠️ Superseded by [uncloned-tray](https://github.com/constarik/uncloned-tray)
+>
+> **This repository is archived and no longer maintained.** Its functionality
+> now lives on as the `NumLock` module inside
+> **[UnclonedTray](https://github.com/constarik/uncloned-tray)**, which runs it
+> alongside other small utilities under a single tray icon.
+>
+> Why the move: every standalone script here carried its own copy of the
+> autostart logic and its own `#SingleInstance`. That guard only matches on the
+> *file path*, so two copies of the same script in different folders happily run
+> side by side — which caused real trouble for a sibling utility that moved
+> files. One host process removes that whole class of bug structurally.
+>
+> The code below still works. It just isn't where development continues.
+
+---
+
 ## Why this exists
 
 The utility this replaces — the classic *NumLocker* — is a closed binary of
@@ -77,16 +94,12 @@ error), that's your environment blocking it, and the right move is to ask your
 IT team rather than to fight the policy. A readable script like this one is far
 easier to get approved than a nameless binary — you can hand them the source.
 
-A code-signed release aimed at clean corporate deployment is on the roadmap.
-
 ## Roadmap
 
-- **v0.2** — per-application profiles with automatic switching by active window
-  (e.g. Num = Always On in Excel, Always Off in a game, Normal elsewhere), and
-  persistence of selected modes via `NumLockManager.ini`. See
-  [`config.example.ini`](config.example.ini) for the planned format.
-- **v0.3** — code-signed release + MSI installer, so IT can deploy it without
-  the unsigned-binary friction described above.
+None — this repository is archived. Development continues in
+**[uncloned-tray](https://github.com/constarik/uncloned-tray)**, where the
+per-key modes described above live on as the `NumLock` module, settings persist
+in an INI, and a code-signed release remains the longer-term goal.
 
 ## License
 
